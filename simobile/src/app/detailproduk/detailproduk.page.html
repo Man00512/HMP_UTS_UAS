@@ -3,7 +3,7 @@
     <ion-buttons slot="start"><ion-back-button defaultHref="/produk"></ion-back-button></ion-buttons>
     <ion-title>Detail Produk</ion-title>
     <ion-buttons slot="end" *ngIf="p">
-      <ion-button fill="solid" color="secondary" [disabled]="offline" routerLink="/ubahproduk/{{ p.id }}">
+      <ion-button fill="solid" color="secondary" [disabled]="offline" [routerLink]="'/ubahproduk/' + p.id">
         <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
       </ion-button>
       <ion-button fill="solid" color="danger" [disabled]="offline" (click)="hapus()">
