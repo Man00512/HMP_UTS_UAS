@@ -1,47 +1,63 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/produk"></ion-back-button>
-    </ion-buttons>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/produk"></ion-back-button></ion-buttons>
     <ion-title>Keranjang</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" [class.dark-theme]="theme.isDarkMode">
-  <div class="kosong" *ngIf="items.length == 0">
-    <ion-text color="medium">Keranjang masih kosong</ion-text>
-  </div>
-
-  <ion-list *ngIf="items.length > 0">
-    <ion-item *ngFor="let item of items">
-      <ion-label>
-        <h3>{{ item.produk.nama }}</h3>
-        <p>{{ formatRupiah(item.produk.hargaJual) }} x {{ item.qty }} = {{ formatRupiah(item.produk.hargaJual * item.qty) }}</p>
-      </ion-label>
-      <ion-buttons slot="end">
-        <ion-button (click)="kurang(item)">
-          <ion-icon name="remove-circle-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-        <ion-button (click)="tambah(item)" [disabled]="item.qty >= item.produk.stok">
-          <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-        <ion-button color="danger" (click)="hapus(item)">
+<ion-content class="ion-padding">
+  <ion-list *ngIf="keranjang.items.length > 0">
+    <!-- Geser ke kiri untuk menghapus item (swipe-to-delete) -->
+    <ion-item-sliding *ngFor="let i of keranjang.items" class="item-muncul">
+      <ion-item>
+        <ion-thumbnail slot="start">
+          <ion-img [src]="i.foto || 'assets/no-image.svg'"></ion-img>
+        </ion-thumbnail>
+        <ion-label class="ion-text-wrap">
+          <h2>{{ i.nama }}</h2>
+          <p>Rp {{ i.harga | number }} / item</p>
+          <p><b>Rp {{ i.harga * i.qty | number }}</b></p>
+        </ion-label>
+        <div slot="end" class="qty">
+          <ion-button size="small" fill="outline" color="medium" (click)="kurang(i.id)">
+            <ion-icon name="remove-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+          <span class="angka">{{ i.qty }}</span>
+          <ion-button size="small" (click)="tambah(i.id)">
+            <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="hapus(i.id)">
           <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-buttons>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-item *ngIf="keranjang.items.length === 0" lines="none">
+    <ion-label class="ion-text-center">Keranjang kosong</ion-label>
+  </ion-item>
+
+  <ion-list>
+    <ion-item>
+      <ion-input [(ngModel)]="pelanggan_nama" label="Nama pelanggan (opsional)" labelPlacement="floating"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input [(ngModel)]="pelanggan_telepon" inputmode="tel" label="Telepon (opsional)" labelPlacement="floating"></ion-input>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label><b>Total belanja</b></ion-label>
+      <ion-text slot="end" color="primary"><h2>Rp {{ keranjang.total() | number }}</h2></ion-text>
     </ion-item>
   </ion-list>
 
-  <ion-card *ngIf="items.length > 0">
-    <ion-card-content>
-      <ion-item lines="none">
-        <ion-label>Total Belanja</ion-label>
-        <ion-text slot="end" color="primary"><b>{{ formatRupiah(totalBelanja()) }}</b></ion-text>
-      </ion-item>
-      <p *ngIf="pesanError"><ion-text color="danger">{{ pesanError }}</ion-text></p>
-      <ion-button expand="block" class="tombol-konfirmasi" (click)="konfirmasi()">
-        Konfirmasi Transaksi
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
+  <ion-button expand="block" class="tombol-konfirmasi" (click)="checkout()" [disabled]="keranjang.items.length === 0 || menyimpan">
+    <ion-spinner name="dots" *ngIf="menyimpan"></ion-spinner>
+    <ng-container *ngIf="!menyimpan">
+      <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+      Konfirmasi Transaksi
+    </ng-container>
+  </ion-button>
 </ion-content>

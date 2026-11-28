@@ -1,0 +1,45 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Riwayat Transaksi</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Loading indicator -->
+  <div class="loading-tengah" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat riwayat transaksi...</p>
+  </div>
+
+  <ion-item *ngIf="offline" class="banner-offline" lines="none">
+    <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
+    <ion-label class="ion-text-wrap">Tidak terhubung ke server. Menampilkan riwayat terakhir yang tersimpan.</ion-label>
+  </ion-item>
+  <ion-item *ngIf="errorMsg" class="banner-error" lines="none">
+    <ion-label class="ion-text-wrap">{{ errorMsg }}</ion-label>
+    <ion-button slot="end" size="small" (click)="muat()">Coba lagi</ion-button>
+  </ion-item>
+
+  <ion-list>
+    <!-- Klik transaksi -> halaman detail lengkap (route parameter) -->
+    <ion-item *ngFor="let t of daftar; let i = index" class="item-muncul" [style.animation-delay]="(i < 10 ? i * 50 : 0) + 'ms'"
+      button detail="true" [routerLink]="['/detailtransaksi', t.id]">
+      <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h2>Transaksi #{{ t.id }}</h2>
+        <p>{{ t.tanggal | date: 'dd MMM yyyy HH:mm' }}</p>
+        <p>{{ t.pelanggan.nama }} &middot; {{ trxService.jumlahItem(t) }} item</p>
+      </ion-label>
+      <ion-note slot="end" color="primary"><b>Rp {{ t.total | number }}</b></ion-note>
+    </ion-item>
+  </ion-list>
+
+  <ion-item *ngIf="!loading && daftar.length === 0" lines="none">
+    <ion-label class="ion-text-center">Belum ada transaksi.</ion-label>
+  </ion-item>
+</ion-content>
+
+<ion-footer>
+  <app-tabbar></app-tabbar>
+</ion-footer>

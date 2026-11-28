@@ -1,0 +1,73 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/riwayat"></ion-back-button></ion-buttons>
+    <ion-title>Detail Transaksi</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Loading indicator + pesan error -->
+  <div class="loading-tengah" *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat detail transaksi...</p>
+  </div>
+  <ion-item *ngIf="offline" class="banner-offline" lines="none">
+    <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
+    <ion-label class="ion-text-wrap">Tidak terhubung ke server. Menampilkan data terakhir yang tersimpan.</ion-label>
+  </ion-item>
+  <ion-item *ngIf="errorMsg" class="banner-error" lines="none">
+    <ion-label class="ion-text-wrap">{{ errorMsg }}</ion-label>
+    <ion-button slot="end" size="small" (click)="muat()">Coba lagi</ion-button>
+  </ion-item>
+
+  <ng-container *ngIf="t">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Transaksi #{{ t.id }}</ion-card-subtitle>
+        <ion-card-title>Rp {{ t.total | number }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ t.tanggal | date: 'EEEE, dd MMMM yyyy HH:mm' }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Objek bersarang: t.pelanggan -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Data Pelanggan</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-icon name="person-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>{{ t.pelanggan.nama }}</ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-icon name="call-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>{{ t.pelanggan.telepon || '-' }}</ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Array bersarang: t.items -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Daftar Item ({{ trxService.jumlahItem(t) }} barang)</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item *ngFor="let i of t.items">
+            <ion-label class="ion-text-wrap">
+              <h3>{{ i.nama }}</h3>
+              <p>{{ i.qty }} x Rp {{ i.harga | number }}</p>
+            </ion-label>
+            <ion-note slot="end"><b>Rp {{ i.harga * i.qty | number }}</b></ion-note>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-label><b>Total</b></ion-label>
+            <ion-note slot="end" color="primary"><b>Rp {{ t.total | number }}</b></ion-note>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>

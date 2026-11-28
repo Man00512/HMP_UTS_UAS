@@ -1,16 +1,14 @@
 <ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
     <ion-title>Profil</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" [class.dark-theme]="theme.isDarkMode">
+<ion-content [fullscreen]="true">
   <div class="bingkai-avatar">
-    <div id="bingkaiAvatar">
-      <ion-avatar id="avatarProfil" class="avatar-besar">
+    <div id="bingkaiAvatar" class="avatar-animasi">
+      <ion-avatar class="avatar-besar">
         <ion-img [src]="fotoProfil" (ionError)="fotoProfil = 'assets/no-image.svg'"></ion-img>
       </ion-avatar>
     </div>
@@ -29,7 +27,7 @@
       </ion-item>
       <ion-item>
         <ion-icon name="location-outline" slot="start" color="primary"></ion-icon>
-        <ion-label>
+        <ion-label class="ion-text-wrap">
           <p>Alamat</p>
           <h3>{{ alamat }}</h3>
         </ion-label>
@@ -43,25 +41,13 @@
       </ion-item>
     </ion-list>
   </ion-card>
+
+  <ion-button expand="block" fill="outline" class="tombol-cabang" routerLink="/cabang">
+    <ion-icon name="map-outline" slot="start"></ion-icon>
+    Lihat Peta Cabang
+  </ion-button>
 </ion-content>
 
-<ion-footer [class.dark-theme]="theme.isDarkMode">
-  <ion-tab-bar slot="bottom">
-    <ion-tab-button routerLink="/dashboard" routerLinkActive="tab-selected">
-      <ion-icon name="home"></ion-icon>
-      <ion-label>Dashboard</ion-label>
-    </ion-tab-button>
-    <ion-tab-button routerLink="/produk" routerLinkActive="tab-selected">
-      <ion-icon name="cube"></ion-icon>
-      <ion-label>Produk</ion-label>
-    </ion-tab-button>
-    <ion-tab-button routerLink="/transaksi" routerLinkActive="tab-selected">
-      <ion-icon name="receipt"></ion-icon>
-      <ion-label>Transaksi</ion-label>
-    </ion-tab-button>
-    <ion-tab-button routerLink="/profil" routerLinkActive="tab-selected">
-      <ion-icon name="person"></ion-icon>
-      <ion-label>Profil</ion-label>
-    </ion-tab-button>
-  </ion-tab-bar>
+<ion-footer>
+  <app-tabbar></app-tabbar>
 </ion-footer>

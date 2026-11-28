@@ -1,26 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
   <meta charset="utf-8" />
-   <title>SIMOBILE</title>
+  <title>SIMOBILE</title>
 
   <base href="/" />
 
-  <meta name="color-scheme" content="light" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />
 
   <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
-
-  <!-- add to homescreen for ios -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2e7d32" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="SIMOBILE" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <style>
+    /* Splash screen: tampil sampai Angular siap, lalu dihilangkan oleh AppComponent */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #2e7d32 0%, #1b5e20 100%);
+      color: #fff;
+      font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+      transition: opacity 0.45s ease;
+    }
+    #splash.hilang { opacity: 0; pointer-events: none; }
+    #splash img { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: denyut 1.4s ease-in-out infinite; }
+    #splash h1 { margin: 18px 0 2px; font-size: 28px; letter-spacing: 3px; }
+    #splash p { margin: 0; color: #f9a825; font-weight: 600; }
+    #splash .loader { margin-top: 28px; width: 36px; height: 36px; border: 4px solid rgba(255,255,255,.3); border-top-color: #f9a825; border-radius: 50%; animation: putar 0.9s linear infinite; }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    @keyframes denyut { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  </style>
 </head>
 
 <body>
+  <div id="splash">
+    <img src="assets/icons/icon-192x192.png" alt="SIMOBILE" />
+    <h1>SIMOBILE</h1>
+    <p>Toko Makmur Jaya</p>
+    <div class="loader"></div>
+  </div>
   <app-root></app-root>
+  <noscript>Aplikasi ini membutuhkan JavaScript.</noscript>
 </body>
 
 </html>

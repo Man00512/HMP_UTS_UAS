@@ -1,9 +1,20 @@
-.kosong {
+ion-thumbnail {
+  --size: 56px;
+  --border-radius: 10px;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.angka {
+  min-width: 24px;
   text-align: center;
-  margin-top: 40px;
+  font-weight: 700;
 }
 
 .tombol-konfirmasi {
   margin-top: 12px;
-  --border-radius: 10px;
 }

@@ -1,7 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { Produk, ProdukItem } from '../produk';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Dexieservice } from '../dexieservice';
+import { pesanError } from '../helper';
 import { Keranjang } from '../keranjang';
-import { Theme } from '../theme';
+import { GAMBAR_DEFAULT, ProdukModel } from '../models';
+import { Produk } from '../produk';
 
 @Component({
   selector: 'app-produk',
@@ -9,50 +12,143 @@ import { Theme } from '../theme';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit {
-  listProduk: ProdukItem[] = [];      
-  kategoriList: string[] = [];        
-  kataKunci: string | null = '';
-  kategoriDipilih = 'Semua';          
-  gambarDefault = 'assets/no-image.svg';
+export class ProdukPage implements OnInit, OnDestroy {
+  produk: ProdukModel[] = [];
+  kategoriList: string[] = ['Semua'];
+  keyword = '';
+  kategoriDipilih = 'Semua';
+  loading = false;
+  offline = false;
+  errorMsg = '';
+  animasiKeranjang = false;
+  private saatOnline = () => this.muat();
 
-  constructor(private produkService: Produk, private keranjangService: Keranjang, public theme: Theme) { }
+  constructor(
+    private produkService: Produk,
+    private keranjang: Keranjang,
+    private dex: Dexieservice,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
-    this.listProduk = this.produkService.getSemuaProduk();
-    this.kategoriList = ['Semua'].concat(this.produkService.getKategori());
+
+    window.addEventListener('online', this.saatOnline);
+  }
+
+  ngOnDestroy() {
+    window.removeEventListener('online', this.saatOnline);
   }
 
   ionViewWillEnter() {
-    this.listProduk = this.produkService.getSemuaProduk();
+    this.muat();
   }
 
-  produkTampil(): ProdukItem[] {
-    const kata = (this.kataKunci || '').toLowerCase();
-    const hasil: ProdukItem[] = [];
-    for (let i = 0; i < this.listProduk.length; i++) {
-      const p = this.listProduk[i];
-      const cocokKategori = this.kategoriDipilih == 'Semua' || p.kategori == this.kategoriDipilih;
-      const cocokNama = p.nama.toLowerCase().includes(kata);
-      if (cocokKategori && cocokNama) {
-        hasil.push(p);
-      }
+  muat() {
+    this.loading = true;
+    this.errorMsg = '';
+    if (!navigator.onLine) {
+      this.muatDariCache('');
+      return;
     }
-    return hasil;
+    this.produkService.produkList().subscribe({
+      next: (data) => {
+        this.produk = this.produkService.rapikanList(data);
+        this.offline = false;
+        this.dex.simpanProduk(this.produk).catch(() => {});
+        this.siapkanKategori();
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (e) => this.muatDariCache(pesanError(e)),
+    });
+  }
+
+  muatDariCache(pesan: string) {
+    this.dex.ambilProduk().then((data) => {
+      this.produk = data;
+      this.offline = true;
+      this.errorMsg = pesan;
+      this.loading = false;
+
+      if (data.length === 0 && !navigator.onLine) {
+        this.router.navigateByUrl('/offline');
+        return;
+      }
+      this.siapkanKategori();
+      this.cdr.detectChanges();
+    });
+  }
+
+  siapkanKategori() {
+    const k: string[] = [];
+    for (const p of this.produk) {
+      if (k.indexOf(p.kategori) === -1) { k.push(p.kategori); }
+    }
+    this.kategoriList = ['Semua'].concat(k.sort());
+    if (this.kategoriList.indexOf(this.kategoriDipilih) === -1) {
+      this.kategoriDipilih = 'Semua';
+    }
   }
 
   jumlahKeranjang(): number {
-    return this.keranjangService.getTotalItem();
+    return this.keranjang.jumlah();
   }
 
-  gambarError(event: Event) {
-    const gambar = event.target as HTMLImageElement;
-    if (gambar.getAttribute('src') !== this.gambarDefault) {
-      gambar.src = this.gambarDefault;
+  get hasil(): ProdukModel[] {
+    const kata = this.keyword.trim().toLowerCase();
+    return this.produk.filter(
+      (p) =>
+        (this.kategoriDipilih === 'Semua' || p.kategori === this.kategoriDipilih) &&
+        p.nama.toLowerCase().includes(kata)
+    );
+  }
+
+  gambar(p: ProdukModel): string {
+    return p.foto ? p.foto : GAMBAR_DEFAULT;
+  }
+
+  gagalGambar(event: any) {
+    event.target.src = GAMBAR_DEFAULT;
+  }
+
+  tambahKeKeranjang(p: ProdukModel) {
+    if (this.keranjang.tambah(p)) {
+
+      this.animasiKeranjang = true;
+      setTimeout(() => {
+        this.animasiKeranjang = false;
+        this.cdr.detectChanges();
+      }, 400);
+    } else {
+      alert('Stok ' + p.nama + ' tidak mencukupi');
     }
   }
 
-  formatRupiah(nilai: number): string {
-    return 'Rp ' + nilai.toLocaleString('id-ID');
+  hapus(p: ProdukModel) {
+    if (!navigator.onLine) {
+      alert('Hapus produk membutuhkan koneksi internet.');
+      return;
+    }
+    if (!confirm('Hapus "' + p.nama + '"?')) { return; }
+
+    this.loading = true;
+    this.produkService.deleteProduk(p.id).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          alert('Produk berhasil dihapus');
+          this.muat();
+        } else {
+          this.loading = false;
+          alert(response.message);
+          this.cdr.detectChanges();
+        }
+      },
+      error: (e) => {
+        this.loading = false;
+        alert(pesanError(e));
+        this.cdr.detectChanges();
+      },
+    });
   }
 }

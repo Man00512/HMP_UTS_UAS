@@ -1,0 +1,38 @@
+.kartu-judul {
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+  color: #fff;
+
+  ion-card-title,
+  ion-card-subtitle {
+    color: #fff;
+  }
+  ion-card-subtitle {
+    color: var(--ion-color-secondary);
+  }
+}
+
+.kartu-angka {
+  margin: 4px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 30px;
+  }
+  h2 {
+    margin: 4px 0 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ion-color-primary);
+  }
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+  }
+}
+
+.lencana {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  font-size: 10px;
+}

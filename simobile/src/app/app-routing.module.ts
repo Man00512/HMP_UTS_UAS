@@ -2,11 +2,7 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
-  {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full'
-  },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: 'dashboard',
     loadChildren: () => import('./dashboard/dashboard.module').then(m => m.DashboardPageModule)
@@ -16,28 +12,28 @@ const routes: Routes = [
     loadChildren: () => import('./produk/produk.module').then(m => m.ProdukPageModule)
   },
   {
-    path: 'produk-detail/:id',
-    loadChildren: () => import('./produk-detail/produk-detail.module').then(m => m.ProdukDetailPageModule)
+    path: 'detailproduk/:id',
+    loadChildren: () => import('./detailproduk/detailproduk.module').then(m => m.DetailprodukPageModule)
   },
   {
-    path: 'produk-form',
-    loadChildren: () => import('./produk-form/produk-form.module').then(m => m.ProdukFormPageModule)
+    path: 'tambahproduk',
+    loadChildren: () => import('./tambahproduk/tambahproduk.module').then(m => m.TambahprodukPageModule)
   },
   {
-    path: 'produk-form/:id',
-    loadChildren: () => import('./produk-form/produk-form.module').then(m => m.ProdukFormPageModule)
-  },
-  {
-    path: 'transaksi',
-    loadChildren: () => import('./transaksi/transaksi.module').then(m => m.TransaksiPageModule)
-  },
-  {
-    path: 'transaksi-detail/:id',
-    loadChildren: () => import('./transaksi-detail/transaksi-detail.module').then(m => m.TransaksiDetailPageModule)
+    path: 'ubahproduk/:id',
+    loadChildren: () => import('./ubahproduk/ubahproduk.module').then(m => m.UbahprodukPageModule)
   },
   {
     path: 'keranjang',
     loadChildren: () => import('./keranjang/keranjang.module').then(m => m.KeranjangPageModule)
+  },
+  {
+    path: 'riwayat',
+    loadChildren: () => import('./riwayat/riwayat.module').then(m => m.RiwayatPageModule)
+  },
+  {
+    path: 'detailtransaksi/:id',
+    loadChildren: () => import('./detailtransaksi/detailtransaksi.module').then(m => m.DetailtransaksiPageModule)
   },
   {
     path: 'profil',
@@ -51,12 +47,18 @@ const routes: Routes = [
     path: 'tentang',
     loadChildren: () => import('./tentang/tentang.module').then(m => m.TentangPageModule)
   },
+  {
+    path: 'cabang',
+    loadChildren: () => import('./cabang/cabang.module').then(m => m.CabangPageModule)
+  },
+  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then(m => m.OfflinePageModule)
+  },
 ];
 
 @NgModule({
-  imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
-  ],
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

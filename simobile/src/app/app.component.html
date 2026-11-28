@@ -1,33 +1,83 @@
 <ion-app>
-  <ion-menu content-id="main-content">
+  <!-- ===== Halaman Login (muncul kalau belum login) ===== -->
+  <ion-content *ngIf="!fullname" class="login-content">
+    <div class="login-wrap">
+      <img src="assets/icons/icon-192x192.png" alt="Logo SIMOBILE" class="login-logo" />
+      <h1>SIMOBILE</h1>
+      <p class="login-sub">Kasir Toko Makmur Jaya</p>
+
+      <ion-card class="login-card">
+        <ion-item>
+          <ion-input [(ngModel)]="username" label="Username" labelPlacement="floating" autocomplete="username" />
+        </ion-item>
+        <ion-item>
+          <ion-input [(ngModel)]="password" type="password" label="Password" labelPlacement="floating"
+            autocomplete="current-password" (keyup.enter)="login()" />
+        </ion-item>
+        <p class="error-teks" *ngIf="pesanLogin">{{ pesanLogin }}</p>
+        <ion-button expand="block" [disabled]="sedangLogin" (click)="login()">
+          <ion-spinner name="dots" *ngIf="sedangLogin"></ion-spinner>
+          <span *ngIf="!sedangLogin">Login</span>
+        </ion-button>
+      </ion-card>
+    </div>
+  </ion-content>
+
+  <!-- ===== Drawer / Side Menu ===== -->
+  <ion-menu *ngIf="fullname" content-id="main-content" auto-hide="true">
     <ion-header>
       <ion-toolbar>
         <ion-title>Menu</ion-title>
       </ion-toolbar>
     </ion-header>
-    <ion-content class="ion-padding"[class.dark-theme]="theme.isDarkMode">
-      <ion-list>
+    <ion-content>
+      <div class="menu-profil">
+        <img src="assets/icons/icon-96x96.png" alt="Logo" />
+        <div>
+          <strong>{{ fullname }}</strong>
+          <span>Toko Makmur Jaya</span>
+        </div>
+      </div>
+      <ion-list lines="none">
         <ion-menu-toggle>
-          <ion-item routerLink="/pengaturan">
+          <ion-item routerLink="/keranjang" detail="false">
+            <ion-icon name="cart-outline" slot="start"></ion-icon>
+            <ion-label>Keranjang</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item routerLink="/tambahproduk" detail="false">
+            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+            <ion-label>Tambah Produk</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item routerLink="/cabang" detail="false">
+            <ion-icon name="location-outline" slot="start"></ion-icon>
+            <ion-label>Peta Cabang</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item routerLink="/pengaturan" detail="false">
             <ion-icon name="settings-outline" slot="start"></ion-icon>
             <ion-label>Pengaturan</ion-label>
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle>
-          <ion-item routerLink="/tentang">
+          <ion-item routerLink="/tentang" detail="false">
             <ion-icon name="information-circle-outline" slot="start"></ion-icon>
             <ion-label>Tentang Aplikasi</ion-label>
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle>
-          <ion-item button="true" (click)="logout()">
-            <ion-icon name="log-out-outline" slot="start"></ion-icon>
-            <ion-label>Logout</ion-label>
+          <ion-item button="true" (click)="logout()" detail="false">
+            <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+            <ion-label color="danger">Logout</ion-label>
           </ion-item>
         </ion-menu-toggle>
       </ion-list>
     </ion-content>
   </ion-menu>
 
-  <ion-router-outlet id="main-content"></ion-router-outlet>
+  <ion-router-outlet *ngIf="fullname" id="main-content"></ion-router-outlet>
 </ion-app>

@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { AnimationController } from '@ionic/angular';
+﻿import { Injectable } from '@angular/core';
+import { AnimationController } from '@ionic/angular/lazy';
 
 @Injectable({
   providedIn: 'root'

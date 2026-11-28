@@ -1,0 +1,15 @@
+<ion-content class="ion-padding">
+  <div class="tengah">
+    <ion-icon name="cloud-offline-outline" class="besar"></ion-icon>
+    <h2>Anda sedang offline</h2>
+    <p>
+      Belum ada data produk yang tersimpan di perangkat ini. Hubungkan ke internet sekali agar daftar produk
+      tersimpan, lalu aplikasi bisa dipakai tanpa koneksi.
+    </p>
+    <p class="error-teks" *ngIf="pesan">{{ pesan }}</p>
+    <ion-button (click)="cobaLagi()">
+      <ion-icon name="refresh-outline" slot="start"></ion-icon>
+      Coba Lagi
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { Keranjang, KeranjangItem } from '../keranjang';
+import { pesanError } from '../helper';
+import { Keranjang } from '../keranjang';
 import { Transaksi } from '../transaksi';
-import { Theme } from '../theme';
 
 @Component({
   selector: 'app-keranjang',
@@ -10,54 +10,70 @@ import { Theme } from '../theme';
   styleUrls: ['./keranjang.page.scss'],
   standalone: false,
 })
-export class KeranjangPage implements OnInit {
-  items: KeranjangItem[] = [];
-  pesanError = '';
+export class KeranjangPage {
+  pelanggan_nama = '';
+  pelanggan_telepon = '';
+  menyimpan = false;
 
   constructor(
-    private keranjangService: Keranjang,
-    private transaksiService: Transaksi,
+    public keranjang: Keranjang,
+    private trxService: Transaksi,
     private router: Router,
-    public theme: Theme
-  ) { }
-
-  ngOnInit() {
-    this.items = this.keranjangService.getItems();
-  }
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ionViewWillEnter() {
-    this.items = this.keranjangService.getItems();
+    this.cdr.detectChanges();
   }
 
-  totalBelanja(): number {
-    return this.keranjangService.getTotalHarga();
-  }
-
-  tambah(item: KeranjangItem) {
-    this.pesanError = '';
-    this.keranjangService.tambahKeKeranjang(item.produk);
-  }
-
-  kurang(item: KeranjangItem) {
-    this.pesanError = '';
-    this.keranjangService.kurangi(item.produk.id);
-  }
-
-  hapus(item: KeranjangItem) {
-    this.pesanError = '';
-    this.keranjangService.hapus(item.produk.id);
-  }
-
-  konfirmasi() {
-    this.pesanError = this.transaksiService.validasiCheckout();
-    if (this.pesanError) return;
-    const hasil = this.transaksiService.konfirmasi();
-    if (hasil) {
-      this.router.navigate(['/transaksi-detail', hasil.id]);
+  tambah(id: number) {
+    if (!this.keranjang.tambahQty(id)) {
+      alert('Jumlah melebihi stok yang tersedia');
     }
   }
 
-  formatRupiah(nilai: number): string {
-    return 'Rp ' + nilai.toLocaleString('id-ID');
+  kurang(id: number) {
+    this.keranjang.kurangQty(id);
+  }
+
+  hapus(id: number) {
+    this.keranjang.hapus(id);
+  }
+
+  checkout() {
+    if (this.keranjang.items.length === 0) {
+      alert('Keranjang masih kosong');
+      return;
+    }
+    if (!navigator.onLine) {
+      alert('Konfirmasi transaksi membutuhkan koneksi internet. Isi keranjang Anda tetap tersimpan.');
+      return;
+    }
+    if (!confirm('Simpan transaksi senilai Rp ' + this.keranjang.total().toLocaleString('id-ID') + '?')) {
+      return;
+    }
+
+    const nama = this.pelanggan_nama.trim() === '' ? 'Pelanggan Umum' : this.pelanggan_nama.trim();
+    this.menyimpan = true;
+    this.trxService.simpanTransaksi(nama, this.pelanggan_telepon.trim(), this.keranjang.items).subscribe({
+      next: (response: any) => {
+        this.menyimpan = false;
+        if (response.result === 'success') {
+          this.keranjang.kosongkan();
+          this.pelanggan_nama = '';
+          this.pelanggan_telepon = '';
+          alert('Transaksi berhasil disimpan');
+          this.router.navigate(['/riwayat']);
+        } else {
+          alert(response.message);
+        }
+        this.cdr.detectChanges();
+      },
+      error: (e) => {
+        this.menyimpan = false;
+        alert(pesanError(e));
+        this.cdr.detectChanges();
+      },
+    });
   }
 }

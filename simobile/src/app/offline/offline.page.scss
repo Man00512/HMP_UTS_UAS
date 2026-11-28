@@ -1,0 +1,12 @@
+.tengah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+}
+.besar {
+  font-size: 96px;
+  color: var(--ion-color-medium);
+}

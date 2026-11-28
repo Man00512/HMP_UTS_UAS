@@ -9,3 +9,141 @@
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+
+@import "@ionic/angular/css/palettes/dark.class.css";
+
+@import "leaflet/dist/leaflet.css";
+
+/* ===== Custom style komponen Ionic (tanpa library UI instan) ===== */
+ion-toolbar {
+  --background: var(--ion-toolbar-background);
+  --color: var(--ion-toolbar-color);
+  --border-width: 0;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+ion-card {
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  background: var(--ion-card-background);
+}
+
+ion-item {
+  --background: var(--ion-item-background);
+}
+
+ion-button {
+  --border-radius: 12px;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+ion-searchbar {
+  --border-radius: 14px;
+  --box-shadow: none;
+}
+
+ion-segment-button {
+  text-transform: none;
+}
+
+ion-tab-bar {
+  --background: var(--ion-tab-bar-background);
+  border-top: 3px solid var(--ion-color-secondary);
+}
+
+ion-tab-button.tab-selected {
+  --color-selected: var(--ion-tab-bar-color-selected);
+  font-weight: 700;
+}
+
+ion-fab-button {
+  --background: var(--ion-color-secondary);
+  --color: #000;
+}
+
+/* Pesan error validasi form */
+.error-teks {
+  display: block;
+  margin: 0;
+  padding: 4px 16px 6px;
+  font-size: 13px;
+  color: var(--ion-color-danger);
+}
+
+/* Banner mode offline */
+.banner-offline {
+  --background: var(--ion-color-secondary);
+  --color: #000;
+  font-size: 14px;
+}
+
+/* Efek tekan halus pada kartu & tombol (ringan, tidak membuat lemot) */
+ion-card,
+ion-item[button] {
+  transition: transform 0.15s ease;
+}
+ion-card:active {
+  transform: scale(0.985);
+}
+
+/* Loading indicator (spinner di tengah halaman) */
+.loading-tengah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 8px;
+  color: var(--ion-color-medium);
+
+  ion-spinner {
+    width: 36px;
+    height: 36px;
+    color: var(--ion-color-primary);
+  }
+  p {
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+}
+
+/* Banner pesan error API */
+.banner-error {
+  --background: var(--ion-color-danger);
+  --color: #fff;
+  font-size: 14px;
+}
+
+/* ===== Animasi (CSS biasa, ringan) ===== */
+
+/* 1. Item list muncul dari bawah (Produk, Riwayat, Keranjang) */
+.item-muncul {
+  animation: item-masuk 0.4s ease-out both;
+}
+
+@keyframes item-masuk {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. Kartu Dashboard muncul pelan-pelan */
+.muncul {
+  animation: item-masuk 0.6s ease-out both;
+}
+
+/* 3. Ikon keranjang "membal" saat produk ditambahkan */
+ion-icon.pop {
+  animation: membal 0.4s ease-in-out;
+}
+
+@keyframes membal {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* Swipe-to-delete memakai ion-item-sliding bawaan Ionic (lihat halaman Produk & Keranjang) */

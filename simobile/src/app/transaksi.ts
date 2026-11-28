@@ -1,155 +1,98 @@
 import { Injectable } from '@angular/core';
-import { Keranjang } from './keranjang';
-import { Produk } from './produk';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API } from './api';
+import { ItemKeranjang, TransaksiModel } from './models';
 
-export interface TransaksiItem {
-  produkId: number;
-  nama: string;
-  qty: number;
-  hargaJual: number;
-  subtotal: number;
-}
-
-export interface TransaksiData {
-  id: number;
-  tanggal: Date;
-  items: TransaksiItem[];
-  total: number;
-}
-
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class Transaksi {
-  daftarTransaksi: TransaksiData[] = [];
-  idBerikut = 1;
+  constructor(private http: HttpClient) {}
 
-  constructor(private keranjang: Keranjang, private produk: Produk) { }
-
-  validasiCheckout(): string {
-    const items = this.keranjang.getItems();
-    if (items.length === 0) return 'Keranjang masih kosong';
-    // Periksa semua barang sebelum mengubah stok atau riwayat transaksi.
-    for (let i = 0; i < items.length; i++) {
-      const barang = this.produk.getProdukById(items[i].produk.id);
-      if (!barang) return 'Produk tidak ditemukan. Periksa kembali keranjang.';
-      if (items[i].qty < 1 || items[i].qty % 1 !== 0) {
-        return 'Jumlah ' + barang.nama + ' harus berupa angka bulat lebih dari 0';
-      }
-      if (items[i].qty > barang.stok) {
-        return 'Stok ' + barang.nama + ' tersisa ' + barang.stok
-          + '. Kurangi jumlah atau hapus barang dari keranjang.';
-      }
-    }
-    return '';
+  transaksiList(): Observable<any> {
+    return this.http.get(API + '/transaksi.php');
   }
 
-  konfirmasi(): TransaksiData | undefined {
-    if (this.validasiCheckout() !== '') return undefined;
-    const items = this.keranjang.getItems();
-    if (items.length == 0) {
-      return undefined;
-    }
+  transaksiDetail(id: number): Observable<any> {
+    return this.http.get(API + '/transaksi_detail.php?id=' + id);
+  }
 
-    const barisStruk: TransaksiItem[] = [];
-    for (let i = 0; i < items.length; i++) {
-      barisStruk.push({
-        produkId: items[i].produk.id,
-        nama: items[i].produk.nama,
-        qty: items[i].qty,
-        hargaJual: items[i].produk.hargaJual,
-        subtotal: items[i].produk.hargaJual * items[i].qty,
+  simpanTransaksi(p_nama: string, p_telepon: string, p_items: ItemKeranjang[]): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+
+    const daftar = [];
+    for (const i of p_items) {
+      daftar.push({ id: i.id, qty: i.qty });
+    }
+    const body = new URLSearchParams();
+    body.set('pelanggan_nama', p_nama);
+    body.set('pelanggan_telepon', p_telepon);
+    body.set('items', JSON.stringify(daftar));
+    return this.http.post(API + '/new_transaksi.php', body.toString(), { headers });
+  }
+
+  rapikan(t: any): TransaksiModel {
+    const items = [];
+    for (const i of t.items ?? []) {
+      items.push({
+        produk_id: Number(i.produk_id),
+        nama: String(i.nama),
+        harga: Number(i.harga),
+        qty: Number(i.qty),
       });
-      this.produk.kurangiStok(items[i].produk.id, items[i].qty);
     }
-
-    const data: TransaksiData = {
-      id: this.idBerikut,
-      tanggal: new Date(),
-      items: barisStruk,
-      total: this.keranjang.getTotalHarga(),
+    return {
+      id: Number(t.id),
+      tanggal: String(t.tanggal).replace(' ', 'T'),
+      total: Number(t.total),
+      pelanggan: {
+        id: Number(t.pelanggan?.id ?? 0),
+        nama: String(t.pelanggan?.nama ?? 'Pelanggan Umum'),
+        telepon: String(t.pelanggan?.telepon ?? ''),
+      },
+      items: items,
     };
-    this.idBerikut++;
-
-    this.daftarTransaksi = [data].concat(this.daftarTransaksi);
-    this.keranjang.kosongkan();
-    return data;
   }
 
-  getSemua(): TransaksiData[] {
-    return this.daftarTransaksi.slice();
-  }
-
-  getById(id: number): TransaksiData | undefined {
-    for (let i = 0; i < this.daftarTransaksi.length; i++) {
-      if (this.daftarTransaksi[i].id == id) {
-        return this.daftarTransaksi[i];
-      }
-    }
-    return undefined;
-  }
-
-  getHariIni(): TransaksiData[] {
-    const hariIni = new Date();
-    const hasil: TransaksiData[] = [];
-    for (let i = 0; i < this.daftarTransaksi.length; i++) {
-      const tanggal = this.daftarTransaksi[i].tanggal;
-      if (tanggal.getDate() === hariIni.getDate()
-        && tanggal.getMonth() === hariIni.getMonth()
-        && tanggal.getFullYear() === hariIni.getFullYear()) {
-        hasil.push(this.daftarTransaksi[i]);
-      }
+  rapikanList(data: any[]): TransaksiModel[] {
+    const hasil: TransaksiModel[] = [];
+    for (const t of data) {
+      hasil.push(this.rapikan(t));
     }
     return hasil;
   }
 
-  getJumlahHariIni(): number {
-    return this.getHariIni().length;
-  }
-
-  getTotalHariIni(): number {
-    const hariIni = this.getHariIni();
-    let total = 0;
-    for (let i = 0; i < hariIni.length; i++) {
-      total += hariIni[i].total;
+  jumlahItem(t: TransaksiModel): number {
+    let jumlah = 0;
+    for (const i of t.items) {
+      jumlah += i.qty;
     }
-    return total;
+    return jumlah;
   }
 
-  getProdukTerlaris(): string {
-    const hariIni = this.getHariIni();
-    const namaProduk: string[] = [];
-    const idProduk: number[] = [];
-    const jumlahTerjual: number[] = [];
+  ringkasanHariIni(list: TransaksiModel[]) {
+    const hariIni = new Date().toDateString();
+    let jumlah = 0;
+    let total = 0;
+    const terjual: any = {};
 
-    for (let i = 0; i < hariIni.length; i++) {
-      for (let j = 0; j < hariIni[i].items.length; j++) {
-        const barang = hariIni[i].items[j];
-        let posisi = -1;
-        for (let k = 0; k < idProduk.length; k++) {
-          if (idProduk[k] === barang.produkId) {
-            posisi = k;
-            break;
-          }
-        }
-        if (posisi == -1) {
-          idProduk.push(barang.produkId);
-          namaProduk.push(barang.nama);
-          jumlahTerjual.push(barang.qty);
-        } else {
-          jumlahTerjual[posisi] += barang.qty;
-        }
+    for (const t of list) {
+      if (new Date(t.tanggal).toDateString() !== hariIni) { continue; }
+      jumlah++;
+      total += t.total;
+      for (const i of t.items) {
+        if (!terjual[i.produk_id]) { terjual[i.produk_id] = { nama: i.nama, qty: 0 }; }
+        terjual[i.produk_id].qty += i.qty;
       }
     }
 
     let terlaris = '-';
-    let terbanyak = 0;
-    for (let i = 0; i < namaProduk.length; i++) {
-      if (jumlahTerjual[i] > terbanyak) {
-        terbanyak = jumlahTerjual[i];
-        terlaris = namaProduk[i];
+    let qtyTerlaris = 0;
+    for (const id in terjual) {
+      if (terjual[id].qty > qtyTerlaris) {
+        qtyTerlaris = terjual[id].qty;
+        terlaris = terjual[id].nama;
       }
     }
-    return terlaris;
+    return { jumlah, total, terlaris, qtyTerlaris };
   }
 }
