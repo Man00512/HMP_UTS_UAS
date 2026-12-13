@@ -35,7 +35,6 @@
       </ion-item>
       <p class="error-teks" *ngIf="pesan('stok', 'Stok') as e">{{ e }}</p>
 
-      <!-- Pilihan sumber gambar: URL atau Kamera (materi Week 10) -->
       <ion-item>
         <ion-radio-group [(ngModel)]="imageType" [ngModelOptions]="{ standalone: true }">
           <ion-radio value="URL" justify="start" labelPlacement="end">URL gambar</ion-radio><br />
@@ -67,7 +66,6 @@
       </ng-container>
     </ion-list>
 
-    <!-- Loading indicator saat menyimpan ke server -->
     <ion-button type="submit" expand="block" [disabled]="menyimpan">
       <ion-spinner name="dots" *ngIf="menyimpan"></ion-spinner>
       <span *ngIf="!menyimpan">Simpan</span>

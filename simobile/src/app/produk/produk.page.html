@@ -10,7 +10,6 @@
     </ion-buttons>
   </ion-toolbar>
   <ion-toolbar>
-    <!-- Pencarian real-time: two-way binding ngModel, tanpa tombol submit -->
     <ion-searchbar [(ngModel)]="keyword" placeholder="Cari produk..." [debounce]="0"></ion-searchbar>
   </ion-toolbar>
   <ion-toolbar>
@@ -23,13 +22,11 @@
 </ion-header>
 
 <ion-content>
-  <!-- Loading indicator -->
   <div class="loading-tengah" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat produk...</p>
   </div>
 
-  <!-- Mode offline + pesan error -->
   <ion-item *ngIf="offline" class="banner-offline" lines="none">
     <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
     <ion-label class="ion-text-wrap">Tidak terhubung ke server. Menampilkan daftar produk terakhir yang tersimpan.</ion-label>
@@ -50,13 +47,11 @@
           <p>{{ p.kategori }} &middot; Rp {{ p.harga_jual | number }}</p>
           <p [class.stok-habis]="p.stok === 0">{{ p.stok === 0 ? 'Stok habis' : 'Stok ' + p.stok }}</p>
         </ion-label>
-        <!-- Property binding: disabled otomatis kalau stok = 0 ; Event binding: (click) -->
         <ion-button slot="end" size="small" [disabled]="p.stok === 0" (click)="tambahKeKeranjang(p)">
           <ion-icon name="cart-outline" slot="icon-only"></ion-icon>
         </ion-button>
       </ion-item>
 
-      <!-- Geser ke kiri: ubah / hapus (swipe-to-delete) -->
       <ion-item-options side="end">
         <ion-item-option color="secondary" [disabled]="offline" [routerLink]="['/ubahproduk', p.id]">
           <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>

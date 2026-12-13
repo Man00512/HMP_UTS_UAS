@@ -6,7 +6,6 @@
 </ion-header>
 
 <ion-content>
-  <!-- Loading indicator -->
   <div class="loading-tengah" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat riwayat transaksi...</p>
@@ -22,7 +21,6 @@
   </ion-item>
 
   <ion-list>
-    <!-- Klik transaksi -> halaman detail lengkap (route parameter) -->
     <ion-item *ngFor="let t of daftar; let i = index" class="item-muncul" [style.animation-delay]="(i < 10 ? i * 50 : 0) + 'ms'"
       button detail="true" [routerLink]="['/detailtransaksi', t.id]">
       <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>

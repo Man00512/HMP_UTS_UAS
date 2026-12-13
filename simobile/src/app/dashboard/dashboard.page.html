@@ -14,13 +14,11 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <!-- Loading indicator -->
   <div class="loading-tengah" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat dashboard...</p>
   </div>
 
-  <!-- Pesan error / mode offline -->
   <ion-item *ngIf="offline" class="banner-offline" lines="none">
     <ion-icon name="cloud-offline-outline" slot="start"></ion-icon>
     <ion-label class="ion-text-wrap">Tidak terhubung ke server. Ringkasan dihitung dari data terakhir yang tersimpan.</ion-label>

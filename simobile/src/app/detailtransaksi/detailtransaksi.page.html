@@ -6,7 +6,6 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Loading indicator + pesan error -->
   <div class="loading-tengah" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat detail transaksi...</p>
@@ -31,7 +30,6 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Objek bersarang: t.pelanggan -->
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Data Pelanggan</ion-card-subtitle>
@@ -48,7 +46,6 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Array bersarang: t.items -->
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Daftar Item ({{ trxService.jumlahItem(t) }} barang)</ion-card-subtitle>

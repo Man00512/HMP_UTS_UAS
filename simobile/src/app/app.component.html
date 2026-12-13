@@ -1,5 +1,4 @@
 <ion-app>
-  <!-- ===== Halaman Login (muncul kalau belum login) ===== -->
   <ion-content *ngIf="!fullname" class="login-content">
     <div class="login-wrap">
       <img src="assets/icons/icon-192x192.png" alt="Logo SIMOBILE" class="login-logo" />
@@ -23,7 +22,6 @@
     </div>
   </ion-content>
 
-  <!-- ===== Drawer / Side Menu ===== -->
   <ion-menu *ngIf="fullname" content-id="main-content" auto-hide="true">
     <ion-header>
       <ion-toolbar>

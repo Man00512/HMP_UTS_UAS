@@ -14,7 +14,6 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <!-- Loading indicator -->
   <div class="loading-tengah" *ngIf="loading">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Memuat detail produk...</p>
@@ -45,7 +44,6 @@
       </ion-item>
     </ion-list>
 
-    <!-- Property binding disabled + event binding click -->
     <ion-button expand="block" [disabled]="p.stok === 0" (click)="tambahKeKeranjang()">
       <ion-icon name="cart-outline" slot="start"></ion-icon>
       {{ p.stok === 0 ? 'Stok habis' : 'Tambah ke Keranjang' }}
