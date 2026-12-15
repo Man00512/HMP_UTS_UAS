@@ -14,8 +14,8 @@
         </ion-thumbnail>
         <ion-label class="ion-text-wrap">
           <h2>{{ i.nama }}</h2>
-          <p>Rp {{ i.harga | number }} / item</p>
-          <p><b>Rp {{ i.harga * i.qty | number }}</b></p>
+          <p>Rp {{ angka(i.harga) }} / item</p>
+          <p><b>Rp {{ angka(i.harga * i.qty) }}</b></p>
         </ion-label>
         <div slot="end" class="qty">
           <ion-button size="small" fill="outline" color="medium" (click)="kurang(i.id)">
@@ -48,7 +48,7 @@
     </ion-item>
     <ion-item lines="none">
       <ion-label><b>Total belanja</b></ion-label>
-      <ion-text slot="end" color="primary"><h2>Rp {{ keranjang.total() | number }}</h2></ion-text>
+      <ion-text slot="end" color="primary"><h2>Rp {{ angka(keranjang.total()) }}</h2></ion-text>
     </ion-item>
   </ion-list>
 

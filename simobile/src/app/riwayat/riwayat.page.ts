@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
+import { Animation } from '../animation';
 import { Dexieservice } from '../dexieservice';
-import { pesanError } from '../helper';
+import { formatAngka, formatTanggal, pesanError } from '../helper';
 import { TransaksiModel } from '../models';
 import { Transaksi } from '../transaksi';
 
@@ -19,7 +20,8 @@ export class RiwayatPage {
   constructor(
     public trxService: Transaksi,
     private dex: Dexieservice,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private animasi: Animation
   ) {}
 
   ionViewWillEnter() {
@@ -40,6 +42,7 @@ export class RiwayatPage {
         this.dex.simpanTransaksi(this.daftar).catch(() => {});
         this.loading = false;
         this.cdr.detectChanges();
+        this.animasi.animateItemsIn('.item-muncul');
       },
       error: (e) => this.muatDariCache(pesanError(e)),
     });
@@ -52,6 +55,15 @@ export class RiwayatPage {
       this.errorMsg = pesan;
       this.loading = false;
       this.cdr.detectChanges();
+      this.animasi.animateItemsIn('.item-muncul');
     });
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
+  }
+
+  tanggal(nilai: string): string {
+    return formatTanggal(nilai);
   }
 }

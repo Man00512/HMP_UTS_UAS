@@ -25,8 +25,8 @@ export class Animation {
     }
   }
 
-  animatePop(event: Event) {
-    const target = (event.currentTarget as HTMLElement);
+  animatePop(target: HTMLElement) {
+    if (!target) { return; }
 
     const animation = this.animationCtrl
       .create()

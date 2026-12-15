@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dexieservice } from '../dexieservice';
-import { pesanError } from '../helper';
+import { formatAngka, pesanError } from '../helper';
 import { Keranjang } from '../keranjang';
 import { GAMBAR_DEFAULT, ProdukModel } from '../models';
 import { Produk } from '../produk';
@@ -122,5 +122,9 @@ export class DetailprodukPage implements OnInit {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
   }
 }

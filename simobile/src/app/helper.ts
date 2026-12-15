@@ -1,5 +1,3 @@
-import { AbstractControl, ValidationErrors } from '@angular/forms';
-
 export function pesanError(e: any): string {
   if (e && e.status === 0) {
     return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
@@ -13,21 +11,33 @@ export function pesanError(e: any): string {
   return 'Respon server tidak valid. Periksa alamat API dan isi file PHP.';
 }
 
-export function wajibIsi(c: AbstractControl): ValidationErrors | null {
-  const v = c.value === null || c.value === undefined ? '' : String(c.value);
-  return v.trim() === '' ? { required: true } : null;
+export function cekTeks(nilai: string, label: string, maksimal: number): string {
+  const teks = String(nilai ?? '').trim();
+  if (teks === '') { return label + ' wajib diisi'; }
+  if (teks.length > maksimal) { return label + ' maksimal ' + maksimal + ' karakter'; }
+  return '';
 }
 
-export const POLA_ANGKA = '^-?[0-9]+$';
-
-export function pesanForm(c: AbstractControl | null, label: string): string {
-  if (!c || !c.errors) { return ''; }
-  const e = c.errors;
-  if (e['required']) { return label + ' wajib diisi'; }
-  if (e['pattern']) { return label + ' harus berupa angka bulat (tanpa huruf, titik, atau koma)'; }
-  if (e['min']) {
-    return e['min'].min <= 0 ? label + ' tidak boleh negatif' : label + ' harus lebih dari 0';
+export function cekAngka(nilai: string, label: string, minimal: number): string {
+  const teks = String(nilai ?? '').trim();
+  if (teks === '') { return label + ' wajib diisi'; }
+  if (!/^[0-9]+$/.test(teks)) { return label + ' harus berupa angka bulat (tanpa huruf, titik, atau koma)'; }
+  if (Number(teks) < minimal) {
+    return minimal <= 0 ? label + ' tidak boleh negatif' : label + ' harus lebih dari 0';
   }
-  if (e['maxlength']) { return label + ' maksimal ' + e['maxlength'].requiredLength + ' karakter'; }
-  return label + ' tidak valid';
+  return '';
+}
+
+export function formatAngka(nilai: number): string {
+  return Number(nilai).toLocaleString('id-ID');
+}
+
+export function formatTanggal(tanggal: string): string {
+  const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const t = new Date(tanggal);
+  const jam = t.getHours() < 10 ? '0' + t.getHours() : '' + t.getHours();
+  const menit = t.getMinutes() < 10 ? '0' + t.getMinutes() : '' + t.getMinutes();
+  return namaHari[t.getDay()] + ', ' + t.getDate() + ' ' + namaBulan[t.getMonth()] + ' ' + t.getFullYear() + ' ' + jam + ':' + menit;
 }

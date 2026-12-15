@@ -28,7 +28,7 @@
     <ion-button slot="end" size="small" (click)="muat()">Coba lagi</ion-button>
   </ion-item>
 
-  <div id="ringkasan" class="ion-padding muncul">
+  <div id="ringkasan" class="ion-padding">
     <ion-card class="kartu-judul">
       <ion-card-header>
         <ion-card-subtitle>Ringkasan Hari Ini</ion-card-subtitle>
@@ -65,7 +65,7 @@
           <ion-icon name="cash-outline" slot="start" color="primary"></ion-icon>
           <ion-label>
             <p>Total penjualan hari ini</p>
-            <h2>Rp {{ totalPenjualan | number }}</h2>
+            <h2>Rp {{ angka(totalPenjualan) }}</h2>
           </ion-label>
         </ion-item>
       </ion-card-content>

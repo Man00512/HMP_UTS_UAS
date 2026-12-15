@@ -3,6 +3,7 @@ import { Dexieservice } from '../dexieservice';
 import { Keranjang } from '../keranjang';
 import { Sinkron } from '../sinkron';
 import { Theme } from '../theme';
+import { formatTanggal } from '../helper';
 
 @Component({
   selector: 'app-pengaturan',
@@ -55,5 +56,9 @@ export class PengaturanPage implements OnInit {
       this.keranjang.kosongkan();
       alert('Keranjang dikosongkan');
     }
+  }
+
+  tanggal(nilai: string): string {
+    return formatTanggal(nilai);
   }
 }

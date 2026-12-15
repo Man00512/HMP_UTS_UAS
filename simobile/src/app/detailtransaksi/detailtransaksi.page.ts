@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Dexieservice } from '../dexieservice';
-import { pesanError } from '../helper';
+import { formatAngka, formatTanggal, pesanError } from '../helper';
 import { TransaksiModel } from '../models';
 import { Transaksi } from '../transaksi';
 
@@ -66,5 +66,13 @@ export class DetailtransaksiPage implements OnInit {
       this.loading = false;
       this.cdr.detectChanges();
     });
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
+  }
+
+  tanggal(nilai: string): string {
+    return formatTanggal(nilai);
   }
 }

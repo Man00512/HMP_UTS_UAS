@@ -21,15 +21,15 @@
   </ion-item>
 
   <ion-list>
-    <ion-item *ngFor="let t of daftar; let i = index" class="item-muncul" [style.animation-delay]="(i < 10 ? i * 50 : 0) + 'ms'"
+    <ion-item *ngFor="let t of daftar; let i = index" class="item-muncul"
       button detail="true" [routerLink]="['/detailtransaksi', t.id]">
       <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
       <ion-label class="ion-text-wrap">
         <h2>Transaksi #{{ t.id }}</h2>
-        <p>{{ t.tanggal | date: 'dd MMM yyyy HH:mm' }}</p>
+        <p>{{ tanggal(t.tanggal) }}</p>
         <p>{{ t.pelanggan.nama }} &middot; {{ trxService.jumlahItem(t) }} item</p>
       </ion-label>
-      <ion-note slot="end" color="primary"><b>Rp {{ t.total | number }}</b></ion-note>
+      <ion-note slot="end" color="primary"><b>Rp {{ angka(t.total) }}</b></ion-note>
     </ion-item>
   </ion-list>
 

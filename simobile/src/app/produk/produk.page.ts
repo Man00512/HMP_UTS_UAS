@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Animation } from '../animation';
 import { Dexieservice } from '../dexieservice';
-import { pesanError } from '../helper';
+import { formatAngka, pesanError } from '../helper';
 import { Keranjang } from '../keranjang';
 import { GAMBAR_DEFAULT, ProdukModel } from '../models';
 import { Produk } from '../produk';
@@ -20,7 +21,6 @@ export class ProdukPage implements OnInit, OnDestroy {
   loading = false;
   offline = false;
   errorMsg = '';
-  animasiKeranjang = false;
   private saatOnline = () => this.muat();
 
   constructor(
@@ -28,7 +28,8 @@ export class ProdukPage implements OnInit, OnDestroy {
     private keranjang: Keranjang,
     private dex: Dexieservice,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private animasi: Animation
   ) {}
 
   ngOnInit() {
@@ -59,6 +60,7 @@ export class ProdukPage implements OnInit, OnDestroy {
         this.siapkanKategori();
         this.loading = false;
         this.cdr.detectChanges();
+        this.animasi.animateItemsIn('.item-muncul');
       },
       error: (e) => this.muatDariCache(pesanError(e)),
     });
@@ -77,6 +79,7 @@ export class ProdukPage implements OnInit, OnDestroy {
       }
       this.siapkanKategori();
       this.cdr.detectChanges();
+      this.animasi.animateItemsIn('.item-muncul');
     });
   }
 
@@ -115,11 +118,7 @@ export class ProdukPage implements OnInit, OnDestroy {
   tambahKeKeranjang(p: ProdukModel) {
     if (this.keranjang.tambah(p)) {
 
-      this.animasiKeranjang = true;
-      setTimeout(() => {
-        this.animasiKeranjang = false;
-        this.cdr.detectChanges();
-      }, 400);
+      this.animasi.animatePop(document.querySelector('#ikonKeranjang') as HTMLElement);
     } else {
       alert('Stok ' + p.nama + ' tidak mencukupi');
     }
@@ -150,5 +149,9 @@ export class ProdukPage implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
   }
 }

@@ -14,7 +14,6 @@
 
 @import "leaflet/dist/leaflet.css";
 
-/* ===== Custom style komponen Ionic (tanpa library UI instan) ===== */
 ion-toolbar {
   --background: var(--ion-toolbar-background);
   --color: var(--ion-toolbar-color);
@@ -67,7 +66,6 @@ ion-fab-button {
   --color: #000;
 }
 
-/* Pesan error validasi form */
 .error-teks {
   display: block;
   margin: 0;
@@ -76,14 +74,12 @@ ion-fab-button {
   color: var(--ion-color-danger);
 }
 
-/* Banner mode offline */
 .banner-offline {
   --background: var(--ion-color-secondary);
   --color: #000;
   font-size: 14px;
 }
 
-/* Efek tekan halus pada kartu & tombol (ringan, tidak membuat lemot) */
 ion-card,
 ion-item[button] {
   transition: transform 0.15s ease;
@@ -92,7 +88,6 @@ ion-card:active {
   transform: scale(0.985);
 }
 
-/* Loading indicator (spinner di tengah halaman) */
 .loading-tengah {
   display: flex;
   flex-direction: column;
@@ -111,39 +106,8 @@ ion-card:active {
   }
 }
 
-/* Banner pesan error API */
 .banner-error {
   --background: var(--ion-color-danger);
   --color: #fff;
   font-size: 14px;
 }
-
-/* ===== Animasi (CSS biasa, ringan) ===== */
-
-/* 1. Item list muncul dari bawah (Produk, Riwayat, Keranjang) */
-.item-muncul {
-  animation: item-masuk 0.4s ease-out both;
-}
-
-@keyframes item-masuk {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 2. Kartu Dashboard muncul pelan-pelan */
-.muncul {
-  animation: item-masuk 0.6s ease-out both;
-}
-
-/* 3. Ikon keranjang "membal" saat produk ditambahkan */
-ion-icon.pop {
-  animation: membal 0.4s ease-in-out;
-}
-
-@keyframes membal {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.4); }
-  100% { transform: scale(1); }
-}
-
-/* Swipe-to-delete memakai ion-item-sliding bawaan Ionic (lihat halaman Produk & Keranjang) */

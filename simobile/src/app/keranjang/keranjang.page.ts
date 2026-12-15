@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { pesanError } from '../helper';
+import { formatAngka, pesanError } from '../helper';
+import { Animation } from '../animation';
 import { Keranjang } from '../keranjang';
 import { Transaksi } from '../transaksi';
 
@@ -19,11 +20,16 @@ export class KeranjangPage {
     public keranjang: Keranjang,
     private trxService: Transaksi,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private animasi: Animation
   ) {}
 
   ionViewWillEnter() {
     this.cdr.detectChanges();
+  }
+
+  ionViewDidEnter() {
+    this.animasi.animateItemsIn('.item-muncul');
   }
 
   tambah(id: number) {
@@ -75,5 +81,9 @@ export class KeranjangPage {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
   }
 }

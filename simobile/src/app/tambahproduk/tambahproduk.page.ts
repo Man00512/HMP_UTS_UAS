@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { pesanError, pesanForm, POLA_ANGKA, wajibIsi } from '../helper';
+import { cekAngka, cekTeks, pesanError } from '../helper';
 import { Kamera } from '../kamera';
 import { DAFTAR_KATEGORI } from '../models';
 import { Produk } from '../produk';
@@ -18,31 +17,37 @@ export class TambahprodukPage {
   base64 = '';
   sudahCoba = false;
   menyimpan = false;
-  form: FormGroup;
+
+  new_nama = '';
+  new_kategori = '';
+  new_harga_beli = '';
+  new_harga_jual = '';
+  new_stok = '0';
+  new_url = '';
 
   constructor(
-    private fb: FormBuilder,
     private produkService: Produk,
     private kamera: Kamera,
     private router: Router,
     private cdr: ChangeDetectorRef
-  ) {
+  ) {}
 
-    this.form = this.fb.group({
-      nama: ['', [wajibIsi, Validators.maxLength(100)]],
-      kategori: ['', [Validators.required]],
-      harga_beli: ['', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(1)]],
-      harga_jual: ['', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(1)]],
-      stok: ['0', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(0)]],
-      url: [''],
-    });
+  pesan(field: string): string {
+    if (!this.sudahCoba) { return ''; }
+    if (field === 'nama') { return cekTeks(this.new_nama, 'Nama produk', 100); }
+    if (field === 'kategori') { return this.new_kategori === '' ? 'Pilih kategori produk' : ''; }
+    if (field === 'harga_beli') { return cekAngka(this.new_harga_beli, 'Harga beli', 1); }
+    if (field === 'harga_jual') { return cekAngka(this.new_harga_jual, 'Harga jual', 1); }
+    if (field === 'stok') { return cekAngka(this.new_stok, 'Stok', 0); }
+    return '';
   }
 
-  pesan(field: string, label: string): string {
-    const c = this.form.controls[field];
-    if (!(c.touched || this.sudahCoba)) { return ''; }
-    if (field === 'kategori' && c.errors) { return 'Pilih kategori produk'; }
-    return pesanForm(c, label);
+  formValid(): boolean {
+    return cekTeks(this.new_nama, 'Nama produk', 100) === '' &&
+      this.new_kategori !== '' &&
+      cekAngka(this.new_harga_beli, 'Harga beli', 1) === '' &&
+      cekAngka(this.new_harga_jual, 'Harga jual', 1) === '' &&
+      cekAngka(this.new_stok, 'Stok', 0) === '';
   }
 
   async ambilFoto(sumber: 'kamera' | 'galeri') {
@@ -53,8 +58,7 @@ export class TambahprodukPage {
 
   simpan() {
     this.sudahCoba = true;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (!this.formValid()) {
       alert('Periksa kembali isian yang ditandai merah.');
       return;
     }
@@ -67,12 +71,10 @@ export class TambahprodukPage {
       return;
     }
 
-    const v = this.form.value;
     this.menyimpan = true;
 
     if (this.imageType === 'Camera') {
-
-      const namaFile = v.nama.trim().replace(/[^a-zA-Z0-9]+/g, '_') + '_' + Date.now();
+      const namaFile = this.new_nama.trim().replace(/[^a-zA-Z0-9]+/g, '_') + '_' + Date.now();
       this.produkService.uploadImage(namaFile, this.base64).subscribe({
         next: (response: any) => {
           if (response.result === 'success') {
@@ -90,14 +92,13 @@ export class TambahprodukPage {
         },
       });
     } else {
-      this.kirimProduk((v.url || '').trim());
+      this.kirimProduk(this.new_url.trim());
     }
   }
 
   kirimProduk(foto: string) {
-    const v = this.form.value;
     this.produkService
-      .addProduk(v.nama.trim(), v.kategori, Number(v.harga_beli), Number(v.harga_jual), Number(v.stok), foto)
+      .addProduk(this.new_nama.trim(), this.new_kategori, Number(this.new_harga_beli), Number(this.new_harga_jual), Number(this.new_stok), foto)
       .subscribe({
         next: (response: any) => {
           this.menyimpan = false;
@@ -106,7 +107,6 @@ export class TambahprodukPage {
             this.bersihkan();
             this.router.navigate(['/produk']);
           } else {
-
             alert(response.message);
           }
           this.cdr.detectChanges();
@@ -120,7 +120,12 @@ export class TambahprodukPage {
   }
 
   bersihkan() {
-    this.form.reset({ nama: '', kategori: '', harga_beli: '', harga_jual: '', stok: '0', url: '' });
+    this.new_nama = '';
+    this.new_kategori = '';
+    this.new_harga_beli = '';
+    this.new_harga_jual = '';
+    this.new_stok = '0';
+    this.new_url = '';
     this.base64 = '';
     this.imageType = 'URL';
     this.sudahCoba = false;

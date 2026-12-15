@@ -36,11 +36,11 @@
 
     <ion-list>
       <ion-item><ion-label>Stok</ion-label><ion-note slot="end">{{ p.stok }}</ion-note></ion-item>
-      <ion-item><ion-label>Harga beli</ion-label><ion-note slot="end">Rp {{ p.harga_beli | number }}</ion-note></ion-item>
-      <ion-item><ion-label>Harga jual</ion-label><ion-note slot="end">Rp {{ p.harga_jual | number }}</ion-note></ion-item>
+      <ion-item><ion-label>Harga beli</ion-label><ion-note slot="end">Rp {{ angka(p.harga_beli) }}</ion-note></ion-item>
+      <ion-item><ion-label>Harga jual</ion-label><ion-note slot="end">Rp {{ angka(p.harga_jual) }}</ion-note></ion-item>
       <ion-item lines="none">
         <ion-label>Untung per item</ion-label>
-        <ion-note slot="end" [color]="untung() >= 0 ? 'success' : 'danger'">Rp {{ untung() | number }}</ion-note>
+        <ion-note slot="end" [color]="untung() >= 0 ? 'success' : 'danger'">Rp {{ angka(untung()) }}</ion-note>
       </ion-item>
     </ion-list>
 

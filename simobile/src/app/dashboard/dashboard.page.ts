@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AnimationController } from '@ionic/angular/lazy';
 import { Dexieservice } from '../dexieservice';
-import { pesanError } from '../helper';
+import { formatAngka, pesanError } from '../helper';
 import { Keranjang } from '../keranjang';
 import { Produk } from '../produk';
 import { Transaksi } from '../transaksi';
@@ -32,7 +33,8 @@ export class DashboardPage implements OnInit, OnDestroy {
     private keranjang: Keranjang,
     private dex: Dexieservice,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private animationCtrl: AnimationController
   ) {}
 
   ngOnInit() {
@@ -45,6 +47,25 @@ export class DashboardPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     this.muat();
+  }
+
+  ionViewDidEnter() {
+    this.munculkanRingkasan();
+  }
+
+  munculkanRingkasan() {
+    const elemen = document.querySelector('#ringkasan') as HTMLElement;
+    if (!elemen) { return; }
+    const animation = this.animationCtrl
+      .create()
+      .addElement(elemen)
+      .duration(600)
+      .easing('ease-out')
+      .keyframes([
+        { offset: 0, opacity: '0', transform: 'translateY(30px)' },
+        { offset: 1, opacity: '1', transform: 'translateY(0px)' },
+      ]);
+    animation.play();
   }
 
   muat() {
@@ -123,5 +144,9 @@ export class DashboardPage implements OnInit, OnDestroy {
 
   bukaKeranjang() {
     this.router.navigate(['/keranjang']);
+  }
+
+  angka(nilai: number): string {
+    return formatAngka(nilai);
   }
 }

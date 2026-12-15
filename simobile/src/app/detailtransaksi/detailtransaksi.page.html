@@ -23,10 +23,10 @@
     <ion-card>
       <ion-card-header>
         <ion-card-subtitle>Transaksi #{{ t.id }}</ion-card-subtitle>
-        <ion-card-title>Rp {{ t.total | number }}</ion-card-title>
+        <ion-card-title>Rp {{ angka(t.total) }}</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <p>{{ t.tanggal | date: 'EEEE, dd MMMM yyyy HH:mm' }}</p>
+        <p>{{ tanggal(t.tanggal) }}</p>
       </ion-card-content>
     </ion-card>
 
@@ -55,13 +55,13 @@
           <ion-item *ngFor="let i of t.items">
             <ion-label class="ion-text-wrap">
               <h3>{{ i.nama }}</h3>
-              <p>{{ i.qty }} x Rp {{ i.harga | number }}</p>
+              <p>{{ i.qty }} x Rp {{ angka(i.harga) }}</p>
             </ion-label>
-            <ion-note slot="end"><b>Rp {{ i.harga * i.qty | number }}</b></ion-note>
+            <ion-note slot="end"><b>Rp {{ angka(i.harga * i.qty) }}</b></ion-note>
           </ion-item>
           <ion-item lines="none">
             <ion-label><b>Total</b></ion-label>
-            <ion-note slot="end" color="primary"><b>Rp {{ t.total | number }}</b></ion-note>
+            <ion-note slot="end" color="primary"><b>Rp {{ angka(t.total) }}</b></ion-note>
           </ion-item>
         </ion-list>
       </ion-card-content>

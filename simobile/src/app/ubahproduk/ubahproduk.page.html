@@ -15,56 +15,54 @@
     <ion-button slot="end" size="small" (click)="muat()">Coba lagi</ion-button>
   </ion-item>
 
-  <form [formGroup]="form" (ngSubmit)="ubah()" novalidate>
-    <ion-list>
+      <ion-list>
       <ion-item>
-        <ion-input formControlName="nama" label="Nama produk" labelPlacement="floating"></ion-input>
+        <ion-input [(ngModel)]="e_nama" label="Nama produk" labelPlacement="floating"></ion-input>
       </ion-item>
-      <p class="error-teks" *ngIf="pesan('nama', 'Nama produk') as e">{{ e }}</p>
+      <p class="error-teks" *ngIf="pesan('nama')">{{ pesan('nama') }}</p>
 
       <ion-item>
-        <ion-select formControlName="kategori" label="Kategori" labelPlacement="floating">
+        <ion-select [(ngModel)]="e_kategori" label="Kategori" labelPlacement="floating">
           <ion-select-option *ngFor="let k of kategoriList" [value]="k">{{ k }}</ion-select-option>
         </ion-select>
       </ion-item>
-      <p class="error-teks" *ngIf="pesan('kategori', 'Kategori') as e">{{ e }}</p>
+      <p class="error-teks" *ngIf="pesan('kategori')">{{ pesan('kategori') }}</p>
 
       <ion-item>
-        <ion-input formControlName="harga_beli" inputmode="numeric" label="Harga beli (Rp)" labelPlacement="floating"></ion-input>
+        <ion-input [(ngModel)]="e_harga_beli" inputmode="numeric" label="Harga beli (Rp)" labelPlacement="floating"></ion-input>
       </ion-item>
-      <p class="error-teks" *ngIf="pesan('harga_beli', 'Harga beli') as e">{{ e }}</p>
+      <p class="error-teks" *ngIf="pesan('harga_beli')">{{ pesan('harga_beli') }}</p>
 
       <ion-item>
-        <ion-input formControlName="harga_jual" inputmode="numeric" label="Harga jual (Rp)" labelPlacement="floating"></ion-input>
+        <ion-input [(ngModel)]="e_harga_jual" inputmode="numeric" label="Harga jual (Rp)" labelPlacement="floating"></ion-input>
       </ion-item>
-      <p class="error-teks" *ngIf="pesan('harga_jual', 'Harga jual') as e">{{ e }}</p>
+      <p class="error-teks" *ngIf="pesan('harga_jual')">{{ pesan('harga_jual') }}</p>
 
       <ion-item>
-        <ion-input formControlName="stok" inputmode="numeric" label="Stok" labelPlacement="floating"></ion-input>
+        <ion-input [(ngModel)]="e_stok" inputmode="numeric" label="Stok" labelPlacement="floating"></ion-input>
       </ion-item>
-      <p class="error-teks" *ngIf="pesan('stok', 'Stok') as e">{{ e }}</p>
+      <p class="error-teks" *ngIf="pesan('stok')">{{ pesan('stok') }}</p>
 
       <ion-item>
-        <ion-input formControlName="url" label="URL foto (boleh kosong)" labelPlacement="floating"></ion-input>
+        <ion-input [(ngModel)]="e_url" label="URL foto (boleh kosong)" labelPlacement="floating"></ion-input>
       </ion-item>
 
       <ion-item lines="none">
-        <ion-button type="button" (click)="ambilFoto('kamera')">
+        <ion-button (click)="ambilFoto('kamera')">
           <ion-icon name="camera-outline" slot="start"></ion-icon>Foto Baru
         </ion-button>
-        <ion-button type="button" fill="outline" (click)="ambilFoto('galeri')">
+        <ion-button fill="outline" (click)="ambilFoto('galeri')">
           <ion-icon name="images-outline" slot="start"></ion-icon>Galeri
         </ion-button>
       </ion-item>
 
-      <ion-item lines="none" *ngIf="base64 || form.value.url">
-        <ion-img class="pratinjau" [src]="base64 || form.value.url"></ion-img>
+      <ion-item lines="none" *ngIf="base64 || e_url">
+        <ion-img class="pratinjau" [src]="base64 || e_url"></ion-img>
       </ion-item>
     </ion-list>
 
-    <ion-button type="submit" expand="block" [disabled]="!dimuat || menyimpan">
+    <ion-button expand="block" [disabled]="!dimuat || menyimpan" (click)="ubah()">
       <ion-spinner name="dots" *ngIf="menyimpan"></ion-spinner>
       <span *ngIf="!menyimpan">Update</span>
     </ion-button>
-  </form>
 </ion-content>

@@ -22,7 +22,7 @@
       <ion-icon name="time-outline" slot="start"></ion-icon>
       <ion-label class="ion-text-wrap">
         <h3>Sinkronisasi terakhir</h3>
-        <p>{{ syncTerakhir ? (syncTerakhir | date: 'dd MMM yyyy HH:mm') : 'Belum pernah' }}</p>
+        <p>{{ syncTerakhir ? tanggal(syncTerakhir) : 'Belum pernah' }}</p>
       </ion-label>
     </ion-item>
     <ion-item button detail="false" [disabled]="menyinkron" (click)="sinkronSekarang()">

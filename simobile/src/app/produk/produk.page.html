@@ -4,7 +4,7 @@
     <ion-title>Produk</ion-title>
     <ion-buttons slot="end">
       <ion-button routerLink="/keranjang">
-        <ion-icon name="cart-outline" slot="icon-only" [class.pop]="animasiKeranjang"></ion-icon>
+        <ion-icon name="cart-outline" slot="icon-only" id="ikonKeranjang"></ion-icon>
         <ion-badge *ngIf="jumlahKeranjang() > 0" color="secondary" class="lencana">{{ jumlahKeranjang() }}</ion-badge>
       </ion-button>
     </ion-buttons>
@@ -37,14 +37,14 @@
   </ion-item>
 
   <ion-list>
-    <ion-item-sliding *ngFor="let p of hasil; let i = index" class="item-muncul" [style.animation-delay]="(i < 10 ? i * 50 : 0) + 'ms'">
+    <ion-item-sliding *ngFor="let p of hasil; let i = index" class="item-muncul">
       <ion-item>
         <ion-thumbnail slot="start" [routerLink]="['/detailproduk', p.id]">
           <ion-img [src]="gambar(p)" (ionError)="gagalGambar($event)"></ion-img>
         </ion-thumbnail>
         <ion-label class="ion-text-wrap" [routerLink]="['/detailproduk', p.id]">
           <h2>{{ p.nama }}</h2>
-          <p>{{ p.kategori }} &middot; Rp {{ p.harga_jual | number }}</p>
+          <p>{{ p.kategori }} &middot; Rp {{ angka(p.harga_jual) }}</p>
           <p [class.stok-habis]="p.stok === 0">{{ p.stok === 0 ? 'Stok habis' : 'Stok ' + p.stok }}</p>
         </ion-label>
         <ion-button slot="end" size="small" [disabled]="p.stok === 0" (click)="tambahKeKeranjang(p)">

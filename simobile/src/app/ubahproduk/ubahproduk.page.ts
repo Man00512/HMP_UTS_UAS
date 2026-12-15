@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { pesanError, pesanForm, POLA_ANGKA, wajibIsi } from '../helper';
+import { cekAngka, cekTeks, pesanError } from '../helper';
 import { Kamera } from '../kamera';
 import { DAFTAR_KATEGORI } from '../models';
 import { Produk } from '../produk';
@@ -21,25 +20,21 @@ export class UbahprodukPage implements OnInit {
   errorMsg = '';
   base64 = '';
   sudahCoba = false;
-  form: FormGroup;
+
+  e_nama = '';
+  e_kategori = '';
+  e_harga_beli = '';
+  e_harga_jual = '';
+  e_stok = '';
+  e_url = '';
 
   constructor(
-    private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private produkService: Produk,
     private kamera: Kamera,
     private cdr: ChangeDetectorRef
-  ) {
-    this.form = this.fb.group({
-      nama: ['', [wajibIsi, Validators.maxLength(100)]],
-      kategori: ['', [Validators.required]],
-      harga_beli: ['', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(1)]],
-      harga_jual: ['', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(1)]],
-      stok: ['0', [wajibIsi, Validators.pattern(POLA_ANGKA), Validators.min(0)]],
-      url: [''],
-    });
-  }
+  ) {}
 
   ngOnInit() {
 
@@ -60,14 +55,12 @@ export class UbahprodukPage implements OnInit {
       next: (data) => {
         if (data && data.id) {
           const p = this.produkService.rapikan(data);
-          this.form.setValue({
-            nama: p.nama,
-            kategori: p.kategori,
-            harga_beli: String(p.harga_beli),
-            harga_jual: String(p.harga_jual),
-            stok: String(p.stok),
-            url: p.foto,
-          });
+          this.e_nama = p.nama;
+          this.e_kategori = p.kategori;
+          this.e_harga_beli = String(p.harga_beli);
+          this.e_harga_jual = String(p.harga_jual);
+          this.e_stok = String(p.stok);
+          this.e_url = p.foto;
           this.dimuat = true;
         } else {
           this.errorMsg = 'Produk tidak ditemukan di server.';
@@ -83,11 +76,22 @@ export class UbahprodukPage implements OnInit {
     });
   }
 
-  pesan(field: string, label: string): string {
-    const c = this.form.controls[field];
-    if (!(c.touched || this.sudahCoba)) { return ''; }
-    if (field === 'kategori' && c.errors) { return 'Pilih kategori produk'; }
-    return pesanForm(c, label);
+  pesan(field: string): string {
+    if (!this.sudahCoba) { return ''; }
+    if (field === 'nama') { return cekTeks(this.e_nama, 'Nama produk', 100); }
+    if (field === 'kategori') { return this.e_kategori === '' ? 'Pilih kategori produk' : ''; }
+    if (field === 'harga_beli') { return cekAngka(this.e_harga_beli, 'Harga beli', 1); }
+    if (field === 'harga_jual') { return cekAngka(this.e_harga_jual, 'Harga jual', 1); }
+    if (field === 'stok') { return cekAngka(this.e_stok, 'Stok', 0); }
+    return '';
+  }
+
+  formValid(): boolean {
+    return cekTeks(this.e_nama, 'Nama produk', 100) === '' &&
+      this.e_kategori !== '' &&
+      cekAngka(this.e_harga_beli, 'Harga beli', 1) === '' &&
+      cekAngka(this.e_harga_jual, 'Harga jual', 1) === '' &&
+      cekAngka(this.e_stok, 'Stok', 0) === '';
   }
 
   async ambilFoto(sumber: 'kamera' | 'galeri') {
@@ -102,8 +106,7 @@ export class UbahprodukPage implements OnInit {
       return;
     }
     this.sudahCoba = true;
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (!this.formValid()) {
       alert('Periksa kembali isian yang ditandai merah.');
       return;
     }
@@ -115,8 +118,7 @@ export class UbahprodukPage implements OnInit {
     this.menyimpan = true;
     if (this.base64 !== '') {
 
-      const v = this.form.value;
-      const namaFile = v.nama.trim().replace(/[^a-zA-Z0-9]+/g, '_') + '_' + Date.now();
+      const namaFile = this.e_nama.trim().replace(/[^a-zA-Z0-9]+/g, '_') + '_' + Date.now();
       this.produkService.uploadImage(namaFile, this.base64).subscribe({
         next: (response: any) => {
           if (response.result === 'success') {
@@ -134,14 +136,13 @@ export class UbahprodukPage implements OnInit {
         },
       });
     } else {
-      this.kirimUpdate((this.form.value.url || '').trim());
+      this.kirimUpdate(this.e_url.trim());
     }
   }
 
   kirimUpdate(foto: string) {
-    const v = this.form.value;
     this.produkService
-      .updateProduk(this.id, v.nama.trim(), v.kategori, Number(v.harga_beli), Number(v.harga_jual), Number(v.stok), foto)
+      .updateProduk(this.id, this.e_nama.trim(), this.e_kategori, Number(this.e_harga_beli), Number(this.e_harga_jual), Number(this.e_stok), foto)
       .subscribe({
         next: (response: any) => {
           this.menyimpan = false;
