@@ -20,7 +20,7 @@ export class CabangPage {
   markerLokasi: any;
   markerIcon: any;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ionViewDidEnter() {
     this.initializeMap();
